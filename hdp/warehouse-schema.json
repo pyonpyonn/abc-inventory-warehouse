@@ -1,0 +1,251 @@
+{
+  "DimDate": {
+    "columns": [
+      {
+        "name": "CalendarDate",
+        "type": "date",
+        "nullable": false
+      },
+      {
+        "name": "WeekStart",
+        "type": "date",
+        "nullable": false
+      },
+      {
+        "name": "MonthStart",
+        "type": "date",
+        "nullable": false
+      }
+    ],
+    "primaryKey": [
+      "CalendarDate"
+    ],
+    "foreignKeys": {}
+  },
+  "DimProduct": {
+    "columns": [
+      {
+        "name": "ProductKey",
+        "type": "int",
+        "nullable": false
+      },
+      {
+        "name": "SKU",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "ProductName",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "Brand",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "ProductType",
+        "type": "string",
+        "nullable": false
+      }
+    ],
+    "primaryKey": [
+      "ProductKey"
+    ],
+    "foreignKeys": {}
+  },
+  "DimSupplier": {
+    "columns": [
+      {
+        "name": "SupplierKey",
+        "type": "int",
+        "nullable": false
+      },
+      {
+        "name": "SupplierCode",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "SupplierName",
+        "type": "string",
+        "nullable": false
+      }
+    ],
+    "primaryKey": [
+      "SupplierKey"
+    ],
+    "foreignKeys": {}
+  },
+  "DimLocation": {
+    "columns": [
+      {
+        "name": "LocationKey",
+        "type": "int",
+        "nullable": false
+      },
+      {
+        "name": "LocationCode",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "LocationName",
+        "type": "string",
+        "nullable": false
+      }
+    ],
+    "primaryKey": [
+      "LocationKey"
+    ],
+    "foreignKeys": {}
+  },
+  "FactPurchaseOrderSent": {
+    "columns": [
+      {
+        "name": "PurchaseOrderNo",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "OrderLineNo",
+        "type": "int",
+        "nullable": false
+      },
+      {
+        "name": "SentDate",
+        "type": "date",
+        "nullable": false
+      },
+      {
+        "name": "ProductKey",
+        "type": "int",
+        "nullable": false
+      },
+      {
+        "name": "SupplierKey",
+        "type": "int",
+        "nullable": false
+      },
+      {
+        "name": "QuantityOrdered",
+        "type": "int",
+        "nullable": false
+      }
+    ],
+    "primaryKey": [
+      "PurchaseOrderNo",
+      "OrderLineNo"
+    ],
+    "foreignKeys": {
+      "SentDate": "DimDate.CalendarDate",
+      "ProductKey": "DimProduct.ProductKey",
+      "SupplierKey": "DimSupplier.SupplierKey"
+    }
+  },
+  "FactPurchaseOrderReceived": {
+    "columns": [
+      {
+        "name": "ReceiptNo",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "ReceiptLineNo",
+        "type": "int",
+        "nullable": false
+      },
+      {
+        "name": "PurchaseOrderNo",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "OrderLineNo",
+        "type": "int",
+        "nullable": false
+      },
+      {
+        "name": "ReceivedDate",
+        "type": "date",
+        "nullable": false
+      },
+      {
+        "name": "ProductKey",
+        "type": "int",
+        "nullable": false
+      },
+      {
+        "name": "SupplierKey",
+        "type": "int",
+        "nullable": false
+      },
+      {
+        "name": "LocationKey",
+        "type": "int",
+        "nullable": false
+      },
+      {
+        "name": "QuantityReceived",
+        "type": "int",
+        "nullable": false
+      }
+    ],
+    "primaryKey": [
+      "ReceiptNo",
+      "ReceiptLineNo"
+    ],
+    "foreignKeys": {
+      "ReceivedDate": "DimDate.CalendarDate",
+      "ProductKey": "DimProduct.ProductKey",
+      "SupplierKey": "DimSupplier.SupplierKey",
+      "LocationKey": "DimLocation.LocationKey"
+    }
+  },
+  "FactDailyStockSnapshot": {
+    "columns": [
+      {
+        "name": "SnapshotDate",
+        "type": "date",
+        "nullable": false
+      },
+      {
+        "name": "ProductKey",
+        "type": "int",
+        "nullable": false
+      },
+      {
+        "name": "LocationKey",
+        "type": "int",
+        "nullable": false
+      },
+      {
+        "name": "SupplierKey",
+        "type": "int",
+        "nullable": false
+      },
+      {
+        "name": "QuantityOnHand",
+        "type": "int",
+        "nullable": false
+      },
+      {
+        "name": "MinimumStockLevel",
+        "type": "int",
+        "nullable": true
+      }
+    ],
+    "primaryKey": [
+      "SnapshotDate",
+      "ProductKey",
+      "LocationKey"
+    ],
+    "foreignKeys": {
+      "SnapshotDate": "DimDate.CalendarDate",
+      "ProductKey": "DimProduct.ProductKey",
+      "LocationKey": "DimLocation.LocationKey",
+      "SupplierKey": "DimSupplier.SupplierKey"
+    }
+  }
+}

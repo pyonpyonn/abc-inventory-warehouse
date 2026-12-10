@@ -1,0 +1,7 @@
+DimDate	91
+DimLocation	1
+DimProduct	50
+DimSupplier	8
+FactDailyStockSnapshot	4068
+FactPurchaseOrderReceived	256
+FactPurchaseOrderSent	262
