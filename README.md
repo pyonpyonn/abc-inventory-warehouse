@@ -2,8 +2,9 @@
 
 SQL Server warehouse for purchase orders sent, goods received, and daily stock. The client-supplied sample was exported from SQL Server, verified on Apache HDFS, and processed with Apache Pig in MapReduce mode on Hortonworks Data Platform (HDP) 3.0.1.
 
-## Client dataset and verified HDP run
+## Start here
 
+- [Final written report](ABC-Inventory-Data-Warehouse-Report.pdf) covers the numbered design, SQL Server, and HDP requirements. It includes the three star schemas and explains the steps, choices, and results shown in the test screenshots.
 - [Client warehouse SQL](hdp/ABC-Client-Dataset-Load.sql) creates `ABCInventoryDW_Client`, loads the supplied sample, defines primary and foreign keys, runs the five inventory reports, and checks counts, quantities, and receipt matching.
 - [Star-schema diagrams](ABC-Star-Schema-Diagrams.pdf) show the three fact tables and their dimensions.
 - [Implementation and run instructions](hdp/START-HERE.md) cover SQL Server, the CSV export, HDFS, and Pig. [Windows Docker setup](hdp/DOCKER-SANDBOX.md) shows the sandbox startup used in the verified run.
@@ -39,7 +40,6 @@ The warehouse reports cover daily stock, weekly low stock, stock by brand, produ
 | Pig outputs matching the independent calculations | 5 of 5 |
 
 The source sample supplies no warehouse location IDs, so the warehouse uses one `UNSPECIFIED` location. Historical stock comparisons use the minimum levels supplied in the product file. October results reflect the supplied data through 25 October 2026.
+## SSMS screenshot tests
 
-## Earlier SQL Server and Spark demonstration
-
-The earlier demo uses `ABCInventoryDW` and 134 fictional warehouse rows. Its [project report](ABC-Inventory-Warehouse-Report.pdf) includes SSMS screenshots and Spark reconciliation. The [SQL build](ABC-Inventory-Warehouse.sql), [run instructions](START-HERE.md), and [Spark notebook](ABC-Spark-Ingestion-Demo.ipynb) reproduce that demo.
+The report's SSMS screenshots use the `ABCInventoryDW` test database. The [SQL Server test script](hdp/evidence/ABC-Inventory-Warehouse-SSMS-Test.sql) creates this fixture and runs the primary and foreign key tests. The HDFS and Pig evidence uses the client sample from `ABCInventoryDW_Client`.

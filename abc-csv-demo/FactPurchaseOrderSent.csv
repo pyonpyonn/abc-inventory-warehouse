@@ -1,4 +1,0 @@
-PurchaseOrderNo,OrderLineNo,SentDate,ProductKey,SupplierKey,QuantityOrdered
-"PO-1001","1","2026-11-13","101","1","100"
-"PO-1002","1","2026-11-23","102","2","20"
-"PO-1003","1","2026-11-25","101","1","10"
