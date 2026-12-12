@@ -1,18 +1,24 @@
--- Pig 0.16 compatible. Read the SQL Server CSVs directly from HDFS.
--- Supply input, output, piggybank, and stock_date through -param.
+-- Pig 0.16 on HDP. The load field order follows the SQL Server export headers.
 REGISTER '$piggybank';
 
 dates = LOAD '$input/DimDate.csv'
     USING org.apache.pig.piggybank.storage.CSVExcelStorage(',', 'NO_MULTILINE', 'NOCHANGE', 'SKIP_INPUT_HEADER')
-    AS (calendar_date:chararray, week_start:chararray, month_start:chararray);
+    AS (calendar_date:chararray, day_of_week:int, day_name:chararray, week_start:chararray,
+        week_number:int, month_start:chararray, month_number:int, month_name:chararray,
+        quarter_number:int, calendar_year:int, is_weekend:int);
 
+-- The export reserves \N for a missing date_discontinued.
 products = LOAD '$input/DimProduct.csv'
     USING org.apache.pig.piggybank.storage.CSVExcelStorage(',', 'NO_MULTILINE', 'NOCHANGE', 'SKIP_INPUT_HEADER')
-    AS (product_key:int, sku:chararray, product_name:chararray, brand:chararray, product_type:chararray);
+    AS (product_key:int, sku:chararray, product_name:chararray, product_type:chararray,
+        brand:chararray, cost_price:double, retail_price:double, minimum_stock_level:int,
+        date_created:chararray, date_discontinued:chararray, is_active:int);
 
 suppliers = LOAD '$input/DimSupplier.csv'
     USING org.apache.pig.piggybank.storage.CSVExcelStorage(',', 'NO_MULTILINE', 'NOCHANGE', 'SKIP_INPUT_HEADER')
-    AS (supplier_key:int, supplier_code:chararray, supplier_name:chararray);
+    AS (supplier_key:int, supplier_code:chararray, supplier_name:chararray, contact_name:chararray,
+        phone:chararray, email:chararray, address_line_1:chararray, city:chararray,
+        post_code:chararray, country:chararray);
 
 locations = LOAD '$input/DimLocation.csv'
     USING org.apache.pig.piggybank.storage.CSVExcelStorage(',', 'NO_MULTILINE', 'NOCHANGE', 'SKIP_INPUT_HEADER')
@@ -21,20 +27,28 @@ locations = LOAD '$input/DimLocation.csv'
 orders_sent = LOAD '$input/FactPurchaseOrderSent.csv'
     USING org.apache.pig.piggybank.storage.CSVExcelStorage(',', 'NO_MULTILINE', 'NOCHANGE', 'SKIP_INPUT_HEADER')
     AS (purchase_order_no:chararray, order_line_no:int, sent_date:chararray,
-        product_key:int, supplier_key:int, quantity_ordered:int);
+        product_key:int, supplier_key:int, quantity_ordered:int, unit_cost:double, ordered_value:double);
 
 receipts = LOAD '$input/FactPurchaseOrderReceived.csv'
     USING org.apache.pig.piggybank.storage.CSVExcelStorage(',', 'NO_MULTILINE', 'NOCHANGE', 'SKIP_INPUT_HEADER')
-    AS (receipt_no:chararray, receipt_line_no:int, purchase_order_no:chararray,
-        order_line_no:int, received_date:chararray, product_key:int,
-        supplier_key:int, location_key:int, quantity_received:int);
+    AS (purchase_order_no:chararray, order_line_no:int, received_date:chararray, sent_date:chararray,
+        product_key:int, supplier_key:int, location_key:int, quantity_ordered:int,
+        quantity_received:int, quantity_shortfall:int, lead_time_days:int);
 
 stock = LOAD '$input/FactDailyStockSnapshot.csv'
     USING org.apache.pig.piggybank.storage.CSVExcelStorage(',', 'NO_MULTILINE', 'NOCHANGE', 'SKIP_INPUT_HEADER')
-    AS (snapshot_date:chararray, product_key:int, location_key:int,
-        supplier_key:int, quantity_on_hand:int, minimum_stock_level:int);
+    AS (snapshot_date:chararray, product_key:int, location_key:int, supplier_key:int,
+        quantity_on_hand:int, minimum_stock_level:int, is_at_or_below_minimum:int);
 
--- Count every data row after the CSV loader skips headers.
+DESCRIBE dates;
+DESCRIBE products;
+DESCRIBE suppliers;
+DESCRIBE locations;
+DESCRIBE orders_sent;
+DESCRIBE receipts;
+DESCRIBE stock;
+
+-- Count data rows after the CSV loader skips each file's header.
 all_dates = GROUP dates ALL;
 all_products = GROUP products ALL;
 all_suppliers = GROUP suppliers ALL;
@@ -53,36 +67,57 @@ stock_count = FOREACH all_stock GENERATE 'FactDailyStockSnapshot' AS table_name,
 table_counts = UNION date_count, product_count, supplier_count, location_count,
     sent_count, received_count, stock_count;
 
--- Join to suppliers and sum received units for each supplier and month.
+-- Compute supplier fulfillment from recorded receipts, including zero-quantity receipts.
 named_receipts = JOIN receipts BY supplier_key, suppliers BY supplier_key;
 receipt_values = FOREACH named_receipts GENERATE
     SUBSTRING(receipts::received_date, 0, 7) AS receipt_month,
-    suppliers::supplier_code AS supplier_code,
-    suppliers::supplier_name AS supplier_name,
-    receipts::quantity_received AS units;
+    suppliers::supplier_code AS supplier_code, suppliers::supplier_name AS supplier_name,
+    receipts::quantity_ordered AS units_ordered, receipts::quantity_received AS units_received,
+    receipts::quantity_shortfall AS shortfall, receipts::lead_time_days AS lead_days;
 
-supplier_groups = GROUP receipt_values BY (receipt_month, supplier_code, supplier_name);
-supplier_monthly = FOREACH supplier_groups GENERATE
+supplier_groups = GROUP receipt_values BY (supplier_code, supplier_name);
+supplier_totals = FOREACH supplier_groups GENERATE
+    FLATTEN(group) AS (supplier_code, supplier_name), COUNT_STAR(receipt_values) AS receipt_lines,
+    SUM(receipt_values.units_ordered) AS ordered, SUM(receipt_values.units_received) AS received,
+    SUM(receipt_values.shortfall) AS shortfall, AVG(receipt_values.lead_days) AS avg_lead_days;
+supplier_performance = FOREACH supplier_totals GENERATE supplier_code, supplier_name, receipt_lines,
+    ordered, received, shortfall, ROUND(1000.0 * received / ordered) / 10.0 AS fill_rate_percent,
+    ROUND(100.0 * avg_lead_days) / 100.0 AS average_lead_days;
+
+supplier_month_groups = GROUP receipt_values BY (receipt_month, supplier_code, supplier_name);
+supplier_monthly = FOREACH supplier_month_groups GENERATE
     FLATTEN(group) AS (receipt_month, supplier_code, supplier_name),
-    SUM(receipt_values.units) AS units_received;
-
+    SUM(receipt_values.units_received) AS received;
 month_groups = GROUP receipt_values BY receipt_month;
 month_totals = FOREACH month_groups GENERATE group AS receipt_month,
-    SUM(receipt_values.units) AS units_received;
-total_ordered = FOREACH all_orders GENERATE 'UnitsOrdered' AS metric, SUM(orders_sent.quantity_ordered) AS total;
-total_received = FOREACH all_receipts GENERATE 'UnitsReceived' AS metric, SUM(receipts.quantity_received) AS total;
-quantity_totals = UNION total_ordered, total_received;
+    SUM(receipt_values.units_received) AS received;
 
--- Find products at or below their reference minimum on the latest supplied day.
-latest_low = FILTER stock BY snapshot_date == '$stock_date'
-    AND minimum_stock_level IS NOT NULL AND quantity_on_hand <= minimum_stock_level;
-low_named = JOIN latest_low BY product_key, products BY product_key;
-low_stock = FOREACH low_named GENERATE products::sku AS sku,
-    latest_low::quantity_on_hand AS quantity_on_hand,
-    latest_low::minimum_stock_level AS minimum_stock_level;
+-- Sum inventory only across products on the latest snapshot date.
+latest_stock = FILTER stock BY snapshot_date == '$stock_date';
+latest_named = JOIN latest_stock BY product_key, products BY product_key;
+below_minimum = FILTER latest_named BY latest_stock::is_at_or_below_minimum == 1;
+low_stock = FOREACH below_minimum GENERATE products::sku AS sku, products::product_name AS product_name,
+    latest_stock::quantity_on_hand AS on_hand, latest_stock::minimum_stock_level AS minimum_stock_level;
+
+stock_by_product = FOREACH latest_named GENERATE products::product_type AS product_type,
+    latest_stock::quantity_on_hand AS on_hand;
+type_groups = GROUP stock_by_product BY product_type;
+stock_by_type = FOREACH type_groups GENERATE group AS product_type, SUM(stock_by_product.on_hand) AS on_hand;
+
+product_receipts = GROUP receipts BY product_key;
+product_shortfalls = FOREACH product_receipts GENERATE group AS product_key,
+    SUM(receipts.quantity_shortfall) AS shortfall;
+named_shortfalls = JOIN product_shortfalls BY product_key, products BY product_key;
+shortfalls = FOREACH named_shortfalls GENERATE products::sku AS sku, products::product_name AS product_name,
+    product_shortfalls::shortfall AS shortfall;
+positive_shortfalls = FILTER shortfalls BY shortfall > 0;
+ranked_shortfalls = ORDER positive_shortfalls BY shortfall DESC, sku ASC;
+top_shortfalls = LIMIT ranked_shortfalls 5;
 
 STORE table_counts INTO '$output/table_counts' USING PigStorage('\t');
-STORE quantity_totals INTO '$output/quantity_totals' USING PigStorage('\t');
+STORE supplier_performance INTO '$output/supplier_performance' USING PigStorage('\t');
 STORE supplier_monthly INTO '$output/supplier_monthly' USING PigStorage('\t');
 STORE month_totals INTO '$output/month_totals' USING PigStorage('\t');
 STORE low_stock INTO '$output/low_stock' USING PigStorage('\t');
+STORE stock_by_type INTO '$output/stock_by_type' USING PigStorage('\t');
+STORE top_shortfalls INTO '$output/top_shortfalls' USING PigStorage('\t');

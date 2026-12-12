@@ -1,0 +1,51 @@
+ProductSKU,ProductName,ProductType,Brand,SupplierID,CostPrice,RetailPrice,MinimumStockLevel,CurrentStockLevel,DateCreated,DateDiscontinued,IsActive
+TV-SAM-001,Samsung 55-inch 4K UHD Smart TV,Televisions,Samsung,SUP01,389.00,649.00,6,3,2025-04-01,,1
+TV-LG-002,LG 65-inch OLED Smart TV,Televisions,LG,SUP01,1099.00,1699.00,3,3,2024-11-14,,1
+TV-SON-003,Sony 50-inch 4K HDR LED TV,Televisions,Sony,SUP01,349.00,579.00,5,1,2024-03-31,,1
+TV-PAN-004,Panasonic 43-inch Full HD LED TV,Televisions,Panasonic,SUP01,189.00,329.00,6,8,2024-04-18,,1
+TV-TOS-005,Toshiba 32-inch HD Ready Smart TV,Televisions,Toshiba,SUP01,109.00,189.00,8,0,2025-02-21,2026-09-25,0
+AUD-SON-001,Sony Wireless Bluetooth Speaker,Audio,Sony,SUP04,48.00,89.99,10,6,2024-07-29,,1
+AUD-BOS-002,Bose Compact Soundbar,Audio,Bose,SUP04,219.00,379.00,5,8,2025-01-10,,1
+AUD-JVC-003,JVC Micro Hi-Fi System with CD,Audio,JVC,SUP04,59.00,109.99,6,14,2024-07-31,,1
+AUD-PAN-004,Panasonic DAB+ Digital Radio,Audio,Panasonic,SUP04,29.00,59.99,10,11,2024-06-17,,1
+HP-SEN-001,Sennheiser Over-Ear Noise Cancelling Headphones,Headphones,Sennheiser,SUP04,139.00,249.00,8,19,2024-06-23,,1
+HP-SON-002,Sony True Wireless Earbuds,Headphones,Sony,SUP04,79.00,149.00,12,27,2024-03-30,,1
+HP-JVC-003,JVC Wired In-Ear Headphones,Headphones,JVC,SUP04,6.50,14.99,20,0,2025-03-20,,1
+HP-BOS-004,Bose Sport Wireless Earbuds,Headphones,Bose,SUP04,99.00,179.00,8,7,2025-02-26,,1
+CAM-CAN-001,Canon Mirrorless Camera with 18-45mm Lens,Cameras,Canon,SUP03,489.00,799.00,4,3,2025-04-29,,1
+CAM-NIK-002,Nikon DSLR Camera Body,Cameras,Nikon,SUP03,559.00,899.00,3,4,2024-12-10,,1
+CAM-SON-003,Sony Compact Digital Camera,Cameras,Sony,SUP03,229.00,399.00,4,9,2025-02-12,,1
+CAM-PAN-004,Panasonic 4K Camcorder,Cameras,Panasonic,SUP03,279.00,469.00,3,5,2024-06-30,,1
+ACC-HOY-001,Hoya 52mm UV Filter,Camera Accessories,Hoya,SUP03,11.00,24.99,12,16,2025-01-13,,1
+ACC-HOY-002,Hoya 58mm Circular Polarising Filter,Camera Accessories,Hoya,SUP03,18.00,39.99,10,24,2024-02-29,,1
+ACC-MAN-003,Manfrotto Aluminium Travel Tripod,Camera Accessories,Manfrotto,SUP03,69.00,129.99,5,4,2024-10-29,,1
+ACC-RYC-004,Rycote Microphone Windshield Kit,Camera Accessories,Rycote,SUP03,210.00,429.99,2,3,2024-03-03,,1
+ACC-CAN-005,Canon Rechargeable Camera Battery,Camera Accessories,Canon,SUP03,32.00,59.99,10,13,2025-04-18,,1
+CMP-LEN-001,Lenovo 15.6-inch Laptop 16GB RAM 512GB SSD,Computing,Lenovo,SUP06,489.00,749.00,5,9,2024-03-16,,1
+CMP-HP-002,HP 14-inch Chromebook,Computing,HP,SUP06,159.00,269.00,6,15,2025-01-09,,1
+CMP-ASU-003,Asus 27-inch Full HD Monitor,Computing,Asus,SUP06,99.00,169.00,6,5,2024-06-29,,1
+CMP-LOG-004,Logitech Wireless Keyboard and Mouse Set,Computing,Logitech,SUP06,24.00,44.99,15,14,2024-05-07,,1
+CMP-SAM-005,Samsung 10.4-inch Android Tablet 64GB,Computing,Samsung,SUP05,159.00,249.00,6,4,2024-03-12,,1
+MOB-SAM-001,Samsung Galaxy A-Series Smartphone 128GB,Mobile Phones,Samsung,SUP05,209.00,329.00,8,23,2024-03-20,,1
+MOB-MOT-002,Motorola Moto G Smartphone 128GB,Mobile Phones,Motorola,SUP05,129.00,199.00,8,9,2024-10-11,,1
+MOB-NOK-003,Nokia Basic Feature Phone,Mobile Phones,Nokia,SUP05,29.00,49.99,10,7,2024-05-21,,1
+MOB-ANK-004,Anker 20W USB-C Fast Charger,Mobile Phones,Anker,SUP05,9.00,19.99,20,19,2025-03-16,,1
+GAM-SON-001,Sony PlayStation 5 Console,Gaming,Sony,SUP08,389.00,479.99,5,9,2025-02-10,,1
+GAM-MIC-002,Microsoft Xbox Series S Console,Gaming,Microsoft,SUP08,219.00,249.99,5,12,2024-04-26,,1
+GAM-NIN-003,Nintendo Switch OLED Console,Gaming,Nintendo,SUP08,259.00,309.99,5,4,2025-05-11,,1
+GAM-SON-004,Sony DualSense Wireless Controller,Gaming,Sony,SUP08,44.00,64.99,10,2,2024-12-29,,1
+SMH-AMA-001,Amazon Echo Smart Speaker,Smart Home,Amazon,SUP07,39.00,89.99,10,24,2024-07-04,,1
+SMH-GOO-002,Google Nest Thermostat,Smart Home,Google,SUP07,79.00,129.99,6,13,2024-12-20,,1
+SMH-RIN-003,Ring Video Doorbell,Smart Home,Ring,SUP07,59.00,99.99,8,5,2025-04-21,,1
+SMH-PHI-004,Philips Hue Smart Bulb Starter Kit,Smart Home,Philips,SUP07,79.00,139.99,6,8,2024-05-06,,1
+STO-SAN-001,SanDisk 128GB microSD Card,Storage & Media,SanDisk,SUP06,9.00,19.99,25,47,2025-04-25,,1
+STO-SAM-002,Samsung 1TB Portable SSD,Storage & Media,Samsung,SUP06,59.00,99.99,10,20,2025-04-04,,1
+STO-VER-003,Verbatim 25-Pack Blank DVD-R Spindle,Storage & Media,Verbatim,SUP06,5.50,12.99,15,0,2024-02-28,2026-10-09,0
+STO-SEA-004,Seagate 2TB External Hard Drive,Storage & Media,Seagate,SUP06,49.00,79.99,10,15,2025-03-15,,1
+CAB-BEL-001,Belkin 2m HDMI Cable,Accessories,Belkin,SUP02,4.50,12.99,25,22,2025-02-22,,1
+CAB-BEL-002,Belkin 6-Way Surge Protector,Accessories,Belkin,SUP02,14.00,29.99,12,22,2025-01-16,,1
+CAB-DUR-003,Duracell AA Batteries 12-Pack,Accessories,Duracell,SUP02,5.00,10.99,30,40,2024-12-28,,1
+CAB-HAM-004,Hama TV Wall Bracket up to 65-inch,Accessories,Hama,SUP02,22.00,49.99,8,7,2024-11-10,,1
+CAB-VIV-005,Vivanco Universal TV Remote Control,Accessories,Vivanco,SUP02,8.00,17.99,10,10,2024-12-08,,1
+GAM-NIN-005,Nintendo Switch Pro Controller,Gaming,Nintendo,SUP08,44.00,64.99,8,16,2026-09-07,,1
+HP-SEN-005,Sennheiser Sports True Wireless Earbuds,Headphones,Sennheiser,SUP04,89.00,159.00,8,3,2026-09-21,,1

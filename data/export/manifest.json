@@ -1,0 +1,42 @@
+{
+    "format":  "abc-warehouse-csv-v1",
+    "database":  "ABCInventoryDW",
+    "exportedAtUtc":  "2026-12-12T08:25:23.8411339Z",
+    "tables":  {
+                   "DimDate":  {
+                                   "file":  "DimDate.csv",
+                                   "rows":  91,
+                                   "sha256":  "cc161dccbb71f61cfc080b0f33d4ee9de873c0a5227dfb0d97979a356f20ab04"
+                               },
+                   "DimProduct":  {
+                                      "file":  "DimProduct.csv",
+                                      "rows":  50,
+                                      "sha256":  "eae92de68c8e3d780072b10ce3da8093692f6ff0faf99b46a863961d7dc1c2c8"
+                                  },
+                   "DimSupplier":  {
+                                       "file":  "DimSupplier.csv",
+                                       "rows":  8,
+                                       "sha256":  "270ec48211d1911b2df35f6eafc4e49cb433e0699c8d572b8863f62001f6b1d2"
+                                   },
+                   "DimLocation":  {
+                                       "file":  "DimLocation.csv",
+                                       "rows":  1,
+                                       "sha256":  "8140a983224080939bcc255d62f0fa1a6c152ca72655a8c1829da9cc2c0f8f1d"
+                                   },
+                   "FactPurchaseOrderSent":  {
+                                                 "file":  "FactPurchaseOrderSent.csv",
+                                                 "rows":  262,
+                                                 "sha256":  "1b36150d5445f26d369932fbcbfbc3159bf56fac90bfd0ebcb028c76c835bd7b"
+                                             },
+                   "FactPurchaseOrderReceived":  {
+                                                     "file":  "FactPurchaseOrderReceived.csv",
+                                                     "rows":  256,
+                                                     "sha256":  "11eb0cfb10f998ce85959b529a9973f27fb5453909400118fbc22c8c1f0b3e45"
+                                                 },
+                   "FactDailyStockSnapshot":  {
+                                                  "file":  "FactDailyStockSnapshot.csv",
+                                                  "rows":  4068,
+                                                  "sha256":  "4d1ea545852192aea44746e775934264d996070771de2c6d706cbadcfb543558"
+                                              }
+               }
+}

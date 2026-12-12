@@ -1,45 +1,49 @@
-# ABC Inventory Warehouse
+# ABC Inventory Data Warehouse
 
-SQL Server warehouse for purchase orders sent, goods received, and daily stock. The client-supplied sample was exported from SQL Server, verified on Apache HDFS, and processed with Apache Pig in MapReduce mode on Hortonworks Data Platform (HDP) 3.0.1.
+Dimensional modelling, relational implementation in Microsoft SQL Server, and a verified HDFS and Apache Pig migration of the provided inventory sample. The final warehouse database is `ABCInventoryDW`. The final Hadoop run was completed on **12 December 2026** using HDP 3.0.1, Hadoop 3.1.1 and Apache Pig 0.16 in MapReduce mode on YARN.
 
-## Start here
+## Coursework report
 
-- [Final written report](ABC-Inventory-Data-Warehouse-Report.pdf) covers the numbered design, SQL Server, and HDP requirements. It includes the three star schemas and explains the steps, choices, and results shown in the test screenshots.
-- [Client warehouse SQL](hdp/ABC-Client-Dataset-Load.sql) creates `ABCInventoryDW_Client`, loads the supplied sample, defines primary and foreign keys, runs the five inventory reports, and checks counts, quantities, and receipt matching.
-- [Star-schema diagrams](ABC-Star-Schema-Diagrams.pdf) show the three fact tables and their dimensions.
-- [Implementation and run instructions](hdp/START-HERE.md) cover SQL Server, the CSV export, HDFS, and Pig. [Windows Docker setup](hdp/DOCKER-SANDBOX.md) shows the sandbox startup used in the verified run.
-- [Verification summary](hdp/HDP-VERIFICATION.md), [full run log](hdp/evidence/ABC-HDP-Pig-Verified.log), and [final screenshot](hdp/evidence/HDP-Pig-Verification.png) document the completed run.
-- [Verified handover ZIP](hdp/ABC-Client-HDP-Pig-Verified.zip) contains the client SQL, exported CSVs, scripts, actual output files, and verification evidence.
+- [PDF report](report/ABC-Inventory-Warehouse-Final.pdf) — numbered sections, dimensional model, SQL and HDFS/Pig evidence, references and complete SQL/Pig appendices.
+- [Editable Word report](report/ABC-Inventory-Warehouse-Final.docx).
+- [Getting started](START-HERE.md), [HDP sandbox setup](hdp/DOCKER-SANDBOX.md) and [final verification](hdp/HDP-VERIFICATION.md).
 
-## Warehouse design
+Student identity details have been omitted. The reflective conclusion is marked for the student to review and personalise before submission.
 
-| Fact table | Grain | Dimensions | Main measure |
-| --- | --- | --- | --- |
-| `FactPurchaseOrderSent` | One line per purchase order sent | Sent date, product, supplier | Units ordered |
-| `FactPurchaseOrderReceived` | One line per recorded receipt | Received date, product, supplier, location | Units received |
-| `FactDailyStockSnapshot` | One day per product and location | Snapshot date, product, designated supplier, location | Units on hand and reference minimum stock level |
+## Dimensional design
 
-The date dimension supplies week and month groupings. The product dimension supplies SKU, product name, brand, and product type. The shared dimensions let managers use the same categories across inventory reports. Stock on hand is a snapshot, so stock totals should be compared by date.
+| Fact | Grain | Dimensions |
+| --- | --- | --- |
+| FactPurchaseOrderSent | One sent purchase order line | Date (Sent Date), Product, Supplier |
+| FactPurchaseOrderReceived | One received purchase order line | Date (Sent Date and Received Date), Product, Supplier, Location |
+| FactDailyStockSnapshot | One product, location and date | Date (Snapshot Date), Product, Supplier, Location |
 
-The warehouse reports cover daily stock, weekly low stock, stock by brand, product type or supplier, daily and weekly orders sent and received, and monthly receipts by supplier.
+The location dimension uses `UNSPECIFIED` because the extract has no location identifiers. Stock balances are semi-additive over time. All three stars use conformed dimensions. The two order facts retain their PO line identifiers.
 
-## How the HDP test works
+- [Sent orders star](diagrams/01-purchase-orders-sent.svg)
+- [Received orders star](diagrams/02-purchase-orders-received.svg)
+- [Daily stock star](diagrams/03-daily-stock-snapshot.svg)
+- [Dimensional bus matrix](diagrams/dimensional-bus-matrix.md)
 
-1. [Export from SQL Server](hdp/Export-ABCWarehouse.ps1). The [verified export](hdp/abc-csv-client) contains seven CSVs and a manifest.
-2. [Upload to HDFS](hdp/01-upload-abc-hdfs.sh) and read each file back for a byte-for-byte comparison with the export.
-3. [Run Pig Latin](hdp/02-inventory-analysis.pig). Typed `LOAD` statements define the CSV schemas. Pig joins receipts to suppliers, groups and sums quantities, filters low stock, and saves five outputs to HDFS.
-4. [Verify the outputs](hdp/03-run-hdp-pig.sh) against the independently calculated [expected TSVs](hdp/expected). The [observed TSVs](hdp/evidence/actual) come from the completed HDP run.
+## Implementation
 
-| Verified result | Value |
-| --- | ---: |
-| CSV files matching after HDFS readback | 7 |
-| Data rows across the warehouse tables | 4,736 |
-| Units ordered | 5,204 |
-| Units received | 4,628 |
-| SKUs at or below minimum on 25 October 2026 | 20 |
-| Pig outputs matching the independent calculations | 5 of 5 |
+1. [SQL scripts](sql/) create the database, define dimension and fact tables, add integrity constraints, test invalid inserts, load the staging data, run R1–R5 and perform reconciliation. Script 09 exports the warehouse through SSMS.
+2. [Original five sample CSV files](data/source/) provide the staging data. [Final SQL export](data/export/) contains seven CSV files and the SHA-256 manifest.
+3. [PowerShell exporter](Export-ABCWarehouse.ps1) creates quoted UTF-8 CSV and a manifest from SQL Server or a validated SSMS Results to File report.
+4. [HDFS and Pig scripts](hdp/) verify the exported CSVs against HDFS, declare typed Pig relations, analyse the warehouse, store the results and compare them against independent Python computations from the source CSVs.
+5. [Final screenshots](evidence/screenshots/) document the actual SQL Server and HDP runs. [HDFS upload log](hdp/evidence/ABC-HDFS-Upload.log), [Pig run log](hdp/evidence/ABC-Pig-Run.log) and [actual Pig TSV files](hdp/evidence/actual/) retain detailed results.
 
-The source sample supplies no warehouse location IDs, so the warehouse uses one `UNSPECIFIED` location. Historical stock comparisons use the minimum levels supplied in the product file. October results reflect the supplied data through 25 October 2026.
-## SSMS screenshot tests
+## Final verification
 
-The report's SSMS screenshots use the `ABCInventoryDW` test database. The [SQL Server test script](hdp/evidence/ABC-Inventory-Warehouse-SSMS-Test.sql) creates this fixture and runs the primary and foreign key tests. The HDFS and Pig evidence uses the client sample from `ABCInventoryDW_Client`.
+| Test | Result |
+| --- | --- |
+| SQL constraint tests | 4 passed |
+| SQL staging and warehouse counts | 12 passed |
+| SQL reconciliation | 28 passed, 0 failed |
+| Warehouse total | 4,736 rows |
+| HDFS readback | All seven CSVs identical to the final export |
+| Pig comparison | All seven output relations matched source calculations |
+| HDFS fsck | HEALTHY |
+| Pig exit code | 0 |
+
+The report uses the most recent snapshot date, 25 October 2026. There are 5,204 ordered units and 4,628 received units in the provided sample.

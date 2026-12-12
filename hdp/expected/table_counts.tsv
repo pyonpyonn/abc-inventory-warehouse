@@ -1,7 +1,7 @@
 DimDate	91
-DimLocation	1
 DimProduct	50
 DimSupplier	8
-FactDailyStockSnapshot	4068
-FactPurchaseOrderReceived	256
+DimLocation	1
 FactPurchaseOrderSent	262
+FactPurchaseOrderReceived	256
+FactDailyStockSnapshot	4068

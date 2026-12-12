@@ -1,0 +1,14 @@
+# Preserve the supplied and exported CSV bytes, including their row endings.
+data/** -text
+*.tsv -text
+*.log -text
+
+# HDP runs shell/Pig scripts inside Linux.
+*.sh text eol=lf
+*.pig text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.svg text eol=lf
+*.png binary
+*.pdf binary
+*.docx binary

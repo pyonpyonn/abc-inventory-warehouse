@@ -1,0 +1,9 @@
+SupplierID,SupplierName,ContactName,Phone,Email,AddressLine1,City,PostCode,Country
+SUP01,Thames Valley AV Distribution Ltd,Sarah Collins,020 7946 0101,orders@thamesvalleyav.example.com,12 Kingsway Trading Estate,Reading,RG1 4PX,United Kingdom
+SUP02,Northgate Electronics Wholesale Ltd,James Patel,0161 496 0202,purchasing@northgate-elec.example.com,45 Trafford Park Road,Manchester,M17 1AA,United Kingdom
+SUP03,Lumen Imaging Supplies Ltd,Helen Wright,020 7946 0303,sales@lumenimaging.example.com,8 Park Royal Road,London,NW10 7LQ,United Kingdom
+SUP04,SoundWave Audio Distributors Ltd,Daniel Okafor,0121 496 0404,trade@soundwaveaudio.example.com,3 Aston Business Park,Birmingham,B6 7EU,United Kingdom
+SUP05,EuroTech Components GmbH,Markus Becker,+49 30 5550 0505,einkauf@eurotech.example.com,Industriestrasse 21,Berlin,10115,Germany
+SUP06,Digital Peak Computing Ltd,Aisha Rahman,020 7946 0606,orders@digitalpeak.example.com,27 Canary Wharf Plaza,London,E14 5AB,United Kingdom
+SUP07,HomeSmart Trade Supplies Ltd,Tom Fletcher,0113 496 0707,sales@homesmarttrade.example.com,19 Kirkstall Road,Leeds,LS3 1HS,United Kingdom
+SUP08,Continental Media & Gaming BV,Sanne de Vries,+31 20 555 0808,inkoop@continentalmg.example.com,Havenstraat 9,Amsterdam,1013 BK,Netherlands

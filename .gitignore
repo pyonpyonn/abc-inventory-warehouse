@@ -1,0 +1,7 @@
+abc-csv-export/
+*.rpt
+hdp/latest-pig-run.txt
+hdp/ABC-HDFS-Upload-*.log
+hdp/evidence/pig-*/
+__pycache__/
+*.pyc
